@@ -1,0 +1,314 @@
+# 🛡️ SecureSMS – Détection intelligente des SMS indésirables
+
+## 1. Présentation du projet
+
+**SecureSMS** est une application intelligente de détection des SMS indésirables (*Spam Detection*) basée sur le **Transfer Learning** et le traitement automatique du langage naturel (NLP).
+
+L'objectif est de déterminer automatiquement si un SMS est :
+
+- **HAM** : message normal et légitime.
+- **SPAM** : message indésirable, potentiellement frauduleux ou publicitaire.
+
+L'application utilise un modèle pré-entraîné **DistilBERT**, adapté à la classification des SMS grâce à une phase de Fine-Tuning sur un jeu de données spécialisé.
+
+## 2. Objectifs du projet
+
+- Comprendre et mettre en pratique le Transfer Learning.
+- Exploiter un modèle de langage pré-entraîné.
+- Adapter DistilBERT à une tâche de classification binaire.
+- Détecter automatiquement les SMS indésirables.
+- Afficher les probabilités de prédiction.
+- Proposer une interface simple et interactive avec Streamlit.
+
+## 3. Technologies utilisées
+
+| Technologie | Utilisation |
+|---|---|
+| Python 3.11 | Langage de programmation |
+| PyTorch | Entraînement et inférence du modèle |
+| Hugging Face Transformers | Utilisation de DistilBERT |
+| DistilBERT | Modèle pré-entraîné |
+| Pandas | Manipulation des données |
+| Scikit-learn | Préparation et évaluation des données |
+| Streamlit | Interface utilisateur |
+| Matplotlib / Seaborn | Visualisation des résultats |
+
+## 4. Jeu de données
+
+Le projet utilise le dataset **SMS Spam Collection** de l'Université de Californie à Irvine (UCI).
+
+- Nombre de messages : environ 5 574.
+- Deux catégories : HAM et SPAM.
+- Format : messages textuels accompagnés de leurs étiquettes.
+
+Source : https://archive.ics.uci.edu/dataset/228/sms+spam+collection
+
+### Préparation des données
+
+Avant l'entraînement, les données passent par plusieurs opérations :
+
+1. Suppression des valeurs manquantes.
+2. Suppression des messages vides.
+3. Nettoyage des étiquettes.
+4. Conversion des catégories en valeurs numériques.
+
+Encodage utilisé :
+
+| Catégorie | Valeur |
+|---|---:|
+| HAM | 0 |
+| SPAM | 1 |
+
+Le dataset est ensuite divisé en deux parties :
+
+- 80 % pour l'entraînement.
+- 20 % pour le test.
+
+## 5. Architecture du projet
+
+```text
+SecureSMS/
+│
+├── app.py
+│
+├── data/
+│   └── spam.csv
+│
+├── models/
+│   └── distilbert_spam/
+│       ├── config.json
+│       ├── model.safetensors
+│       └── tokenizer files
+│
+├── src/
+│   ├── __init__.py
+│   ├── download_dataset.py
+│   ├── explore_dataset.py
+│   ├── preprocessing.py
+│   ├── train.py
+│   └── predict.py
+│
+├── pages/
+│   ├── 1_Message_Analyzer.py
+│   ├── 2_Analysis_History.py
+│   └── 3_About_Project.py
+│
+├── assets/
+│
+├── requirements.txt
+│
+└── README.md
+```
+
+### Rôle des principaux fichiers
+
+| Fichier | Description |
+|---|---|
+| `app.py` | Point d'entrée de l'application Streamlit |
+| `download_dataset.py` | Téléchargement du dataset |
+| `explore_dataset.py` | Exploration des données |
+| `preprocessing.py` | Nettoyage et préparation des données |
+| `train.py` | Fine-Tuning et évaluation de DistilBERT |
+| `predict.py` | Chargement du modèle et prédiction |
+| `1_Message_Analyzer.py` | Interface d'analyse des SMS |
+| `2_Analysis_History.py` | Consultation de l'historique |
+| `3_About_Project.py` | Présentation du projet |
+
+## 6. Fonctionnement du système
+
+Le fonctionnement de SecureSMS est organisé en deux grandes phases.
+
+### A. Phase d'entraînement
+
+**Étape 1 : Collecte des données**
+
+Récupération du dataset SMS Spam Collection.
+
+**Étape 2 : Prétraitement**
+
+Nettoyage des messages et conversion des catégories en valeurs numériques.
+
+**Étape 3 : Tokenisation**
+
+DistilBERT utilise un tokenizer pour transformer les messages textuels en représentations numériques compréhensibles par le modèle.
+
+**Étape 4 : Transfer Learning et Fine-Tuning**
+
+Le modèle pré-entraîné `distilbert-base-uncased` est chargé, puis adapté à la classification HAM/SPAM grâce aux données d'entraînement.
+
+**Étape 5 : Évaluation**
+
+Le modèle est évalué sur les données de test à l'aide de métriques telles que :
+
+- Accuracy.
+- Precision.
+- Recall.
+- F1-score.
+- Confusion Matrix.
+
+**Étape 6 : Sauvegarde**
+
+Le modèle entraîné et son tokenizer sont sauvegardés dans :
+
+`models/distilbert_spam/`
+
+### B. Phase de prédiction
+
+Lorsqu'un utilisateur saisit un SMS :
+
+1. Le message est envoyé au tokenizer.
+2. Le tokenizer transforme le texte en entrées numériques.
+3. Le modèle DistilBERT analyse le message.
+4. Le modèle calcule les probabilités des deux classes.
+5. La classe ayant la probabilité la plus élevée est sélectionnée.
+6. L'application affiche le résultat et le niveau de confiance.
+
+Exemple :
+
+```text
+Message:
+Congratulations! You have won a free prize.
+
+Prediction:
+SPAM
+
+Confidence:
+98.5%
+```
+
+*Exemple illustratif : les probabilités réelles dépendent du modèle entraîné.*
+
+## 7. Installation du projet
+
+### Prérequis
+
+- Python 3.11
+- pip
+- Connexion Internet pour installer les dépendances et télécharger le modèle pré-entraîné lors du premier entraînement.
+
+### Étape 1 : Cloner le projet
+
+```bash
+git clone URL_DU_REPOSITORY
+cd SecureSMS
+```
+
+Remplacer `URL_DU_REPOSITORY` par l'adresse réelle du dépôt Git.
+
+### Étape 2 : Créer un environnement virtuel
+
+Sous Windows :
+
+```powershell
+py -3.11 -m venv venv
+```
+
+Activer l'environnement :
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+### Étape 3 : Installer les dépendances
+
+```bash
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+## 8. Exécution du projet
+
+### Cas 1 : Le modèle est déjà entraîné
+
+Vérifier que le dossier `models/distilbert_spam/` contient les fichiers du modèle.
+
+Puis lancer :
+
+```bash
+python -m streamlit run app.py
+```
+
+L'application sera accessible dans le navigateur à l'adresse :
+
+http://localhost:8501
+
+### Cas 2 : Le modèle n'est pas encore entraîné
+
+Vérifier que le dataset est présent dans `data/spam.csv`.
+
+Puis exécuter :
+
+```bash
+python src/train.py
+```
+
+Une fois l'entraînement terminé et le modèle sauvegardé, lancer l'application :
+
+```bash
+python -m streamlit run app.py
+```
+
+## 9. Fonctionnalités de l'application
+
+### Message Analyzer
+
+Permet à l'utilisateur de saisir un SMS et d'obtenir sa classification :
+
+- HAM ou SPAM.
+- Pourcentage de confiance.
+- Probabilité HAM.
+- Probabilité SPAM.
+
+### Analysis History
+
+Permet de consulter les résultats des analyses réalisées pendant la session.
+
+### About Project
+
+Présente les objectifs, les technologies et le fonctionnement général de SecureSMS.
+
+## 10. Comprendre le Transfer Learning
+
+Le Transfer Learning consiste à réutiliser les connaissances acquises par un modèle pendant un premier entraînement sur un grand ensemble de données, puis à l'adapter à une nouvelle tâche.
+
+Dans ce projet :
+
+1. DistilBERT est initialement pré-entraîné sur de grandes quantités de textes.
+2. Ses connaissances linguistiques sont réutilisées.
+3. Une couche de classification est adaptée à deux catégories : HAM et SPAM.
+4. Le modèle est affiné (*Fine-Tuning*) sur le dataset SMS Spam Collection.
+
+Cette approche permet de bénéficier d'un modèle déjà capable de comprendre des représentations linguistiques, sans devoir entraîner un modèle de langage depuis zéro.
+
+## 11. Limites du projet
+
+- Le modèle dépend de la qualité et de la diversité du dataset.
+- Certains messages frauduleux peuvent être classés comme HAM.
+- Certains messages légitimes peuvent être classés comme SPAM.
+- Le modèle utilisé est principalement adapté aux textes anglais.
+- Le score de confiance n'est pas une garantie absolue que la prédiction est correcte.
+- L'historique de la version actuelle est conservé dans la session Streamlit.
+
+**Important :** SecureSMS est un outil d'aide à la détection. Il ne garantit pas l'identification de toutes les tentatives de fraude.
+
+## 12. Perspectives d'amélioration
+
+Plusieurs améliorations peuvent être envisagées :
+
+- Ajouter la prise en charge des SMS en français et en arabe.
+- Tester d'autres modèles de langage.
+- Améliorer les performances de classification.
+- Ajouter une base de données pour conserver les historiques.
+- Ajouter le chiffrement des données sensibles.
+- Ajouter un mécanisme de vérification de l'intégrité des données.
+
+## 13. Auteur et contexte académique
+
+**Projet académique :** SecureSMS – Intelligent SMS Spam Detection Using Transfer Learning
+
+**Domaine :** Intelligence artificielle, NLP et cybersécurité.
+
+**Niveau :** Master.
+
+**Objectif pédagogique :** Mettre en œuvre une approche de Transfer Learning dans une application concrète de détection des SMS indésirables.
+
