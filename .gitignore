@@ -29,3 +29,5 @@ Thumbs.db
 
 # Temporary files
 *.tmp
+# Trained model
+models/distilbert_spam/
